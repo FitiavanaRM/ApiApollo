@@ -46,7 +46,7 @@ const typeDefs = `#graphql
   type Query {
     users: [User!]!
     user(id: ID!): User
-    posts: [Post!]!
+    posts(page: Int = 1, limit: Int = 5): [Post!]!
     post(id: ID!): Post
     me: User
   }
