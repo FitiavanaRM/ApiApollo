@@ -7,6 +7,7 @@ import connectDB from "./config/db.js";
 import typeDefs from "./graphql/typeDefs.js";
 import resolvers from "./graphql/resolvers.js";
 import getUserFromRequest from "./middleware/auth.js";
+import createUserLoader from "./dataloaders/userLoader.js";
 
 if (!process.env.JWT_SECRET) {
   console.error("JWT_SECRET est manquant dans le fichier .env");
@@ -26,7 +27,10 @@ app.use(
   expressMiddleware(server, {
     context: async ({ req }) => {
       const user = await getUserFromRequest(req);
-      return { user };
+      return {
+        user,
+        userLoader: createUserLoader(),
+      };
     },
   })
 );

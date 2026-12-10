@@ -44,8 +44,20 @@ const resolvers = {
       return await User.findById(args.id);
     },
 
-    posts: async () => {
-      return await Post.find().sort({ createdAt: -1 });
+    posts: async (parent, args) => {
+      const { page, limit } = args;
+
+      if (page < 1) {
+        throw creerErreur("La page doit être supérieure ou égale à 1.", "BAD_USER_INPUT");
+      }
+      if (limit < 1 || limit > 50) {
+        throw creerErreur("La limite doit être comprise entre 1 et 50.", "BAD_USER_INPUT");
+      }
+
+      return await Post.find()
+        .sort({ createdAt: -1 })
+        .skip((page - 1) * limit)
+        .limit(limit);
     },
 
     post: async (parent, args) => {
@@ -141,8 +153,8 @@ const resolvers = {
   },
 
   Post: {
-    author: async (parent) => {
-      return await User.findById(parent.author);
+    author: async (parent, args, context) => {
+      return await context.userLoader.load(parent.author);
     },
     comments: async (parent) => {
       return await Comment.find({ post: parent.id }).sort({ createdAt: 1 });
@@ -151,8 +163,8 @@ const resolvers = {
   },
 
   Comment: {
-    author: async (parent) => {
-      return await User.findById(parent.author);
+    author: async (parent, args, context) => {
+      return await context.userLoader.load(parent.author);
     },
     post: async (parent) => {
       return await Post.findById(parent.post);
